@@ -6,12 +6,21 @@
 
 A lossless PNG squeezer for screenshots: `main.ts` re-encodes every
 1280×720 RGBA screenshot into the smallest exact PNG it can find. It tries
-every colour form that holds the image exactly (palette with frequency,
+colour forms that hold the image exactly (palette with frequency,
 luminance and adjacency orderings, grey, grey+alpha, RGB, RGB+tRNS, RGBA),
-screens per-row filter strategies, refines the winning form row by row
-against the bytes already written, and keeps the smallest result. Every
-pixel — including a fully transparent pixel's colour — decodes back
-exactly.
+screens per-row filter strategies at a faithful zlib level, re-ranks the
+leaders at level 9 (including a memLevel-8 pass, which occasionally wins),
+and keeps the smallest result. Every pixel — including a fully
+transparent pixel's colour — decodes back exactly.
+
+The run keeps a strict internal time budget measured from process start
+(expensive stages stop starting after about 38 s, remaining inputs are
+copied verbatim after about 50 s, and each image gets a fair share of the
+remaining time). Large images screen fewer forms and filter strategies,
+and the optimal-parse deflater only runs on small filtered data with time
+to spare, so every instance finishes well inside the time limit with a
+valid exact output; the smaller of the input and the squeezed output is
+kept.
 
 ## Run it
 
